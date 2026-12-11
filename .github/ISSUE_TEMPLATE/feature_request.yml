@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose an idea. Keychain Camera keeps very few features, so explain why this one matters.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: Describe the situation, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposal
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: How could we test it?
+      description: One or two sentences on what a test would check. It helps decide whether a feature fits.

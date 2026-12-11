@@ -1,0 +1,36 @@
+{
+  "app_name": "GameBot Camera",
+  "package_name": "gbcam",
+  "version": "0.1.0",
+  "description": "Game Boy Camera look for the CardputerZero: 1-bit dithered photos in retro palettes",
+  "store": {
+    "summary": "Game Boy Camera for CardputerZero: dithered photos in 7 retro palettes",
+    "description": "GameBot Camera turns the CardputerZero into a Game Boy Camera. The whole screen is a live viewfinder already rendered in the Game Boy look (ordered Bayer dithering), so what you see is what you get, and a crop guide marks the 8:7 region that becomes the photo. Press 5 and 7 to change palette (DMG green, Green, Pocket, Gray, Amber, Ice, and a posterized Color mode), 6 to take a photo, 4 to open the gallery (6 full screen, 8 deletes one) and 8 in the viewfinder to turn the print frame caption on or off. Photos are saved as JPEGs with the classic print frame in ~/Pictures/GBCam. No network, no account: everything stays on the device.",
+    "categories": [
+      "Media"
+    ],
+    "screenshots": [
+      "docs/assets/screenshots/gbcam-viewfinder-dmg.png",
+      "docs/assets/screenshots/gbcam-viewfinder-color.png",
+      "docs/assets/screenshots/gbcam-gallery.png",
+      "docs/assets/screenshots/gbcam-gallery-full.png"
+    ],
+    "icon": "assets/images/gbcam_256.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/juliomauro/camera-gamebot-zero",
+    "author": {
+      "github": "juliomauro",
+      "display_name": "Julio Mauro"
+    },
+    "share_code": "GBCA",
+    "permissions": {
+      "camera": true,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}

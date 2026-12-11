@@ -1,0 +1,75 @@
+/* GameBot Camera palette: Game Boy DMG greens. */
+   The same colours are documented in design.md and will be used by the app UI. */
+:root {
+  --kc-washi: #f5efe3;
+  --kc-sumi: #1e1c1a;
+  --kc-aka: #e63b2e;
+  --kc-daidai: #f39237;
+  --kc-kiiro: #f7c844;
+  --kc-midori: #43a35b;
+  --kc-ao: #2c7fb8;
+  --kc-ao-deep: #1f5f8b;
+  --kc-ribbon: linear-gradient(
+    to bottom,
+    var(--kc-aka) 0 20%,
+    var(--kc-daidai) 20% 40%,
+    var(--kc-kiiro) 40% 60%,
+    var(--kc-midori) 60% 80%,
+    var(--kc-ao) 80% 100%
+  );
+}
+
+[data-md-color-scheme="washi"] {
+  --md-default-bg-color: var(--kc-washi);
+  --md-default-fg-color: var(--kc-sumi);
+  --md-primary-fg-color: var(--kc-sumi);
+  --md-primary-bg-color: var(--kc-washi);
+  --md-accent-fg-color: var(--kc-aka);
+  --md-typeset-a-color: var(--kc-ao-deep);
+  --md-code-bg-color: #ebe3d3;
+  --md-footer-bg-color: var(--kc-sumi);
+}
+
+[data-md-color-scheme="sumi"] {
+  color-scheme: dark;
+  --md-hue: 30;
+  --md-default-bg-color: var(--kc-sumi);
+  --md-default-fg-color: #ece6da;
+  --md-default-fg-color--light: #c9c2b5;
+  --md-default-fg-color--lighter: #8f887c;
+  --md-default-fg-color--lightest: #4a4640;
+  --md-primary-fg-color: #121110;
+  --md-primary-bg-color: var(--kc-washi);
+  --md-accent-fg-color: var(--kc-kiiro);
+  --md-typeset-color: #ece6da;
+  --md-typeset-a-color: #7fb6e0;
+  --md-code-bg-color: #2a2724;
+  --md-code-fg-color: #ece6da;
+  --md-footer-bg-color: #121110;
+}
+
+/* The rainbow ribbon under the header: the only decoration. */
+.md-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 10px;
+  background: var(--kc-ribbon);
+}
+
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+}
+
+/* Colour swatches used on the Design page. */
+.kc-swatch {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 0.25em;
+  vertical-align: -0.2em;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 25%);
+}

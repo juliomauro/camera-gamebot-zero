@@ -1,0 +1,14 @@
+# Code style of the official CardputerZero Camera app (M5Stack, MIT):
+# https://github.com/CardputerZero/Camera/blob/main/.clang-format
+BasedOnStyle: Google
+IndentWidth: 2
+UseTab: Never
+ColumnLimit: 100
+BinPackParameters: false
+BinPackArguments: false
+PackConstructorInitializers: Never
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+AlignConsecutiveDeclarations: false
+AlignConsecutiveAssignments: true
+AlignConsecutiveMacros: true

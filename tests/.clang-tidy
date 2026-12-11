@@ -1,0 +1,10 @@
+# Tests seed random generators with constants on purpose: results must be reproducible.
+# View model tests include template headers whose targets define APP_DRM_CONNECTOR_ID=-1 on
+# the command line, which bugprone-macro-parentheses reports; that macro is template code.
+# Everything else is inherited from the repository's .clang-tidy.
+InheritParentConfig: true
+Checks: >-
+  -bugprone-random-generator-seed,
+  -bugprone-macro-parentheses,
+  -cert-msc32-c,
+  -cert-msc51-cpp

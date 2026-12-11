@@ -1,0 +1,10 @@
+# ThreadSanitizer suppressions: races inside third-party code only.
+#
+# LVGL 9.5, src/draw/sw/lv_draw_sw.c: each software render thread initialises its sync object
+# and then sets a plain `bool inited`, which the main thread reads before signalling it. The
+# flag is not atomic, so TSan reports the hand-over. It is LVGL's code, not Keychain Camera's;
+# remove these lines once LVGL publishes the flag atomically.
+race:lv_thread_sync_init
+race:lv_thread_sync_signal
+race:lv_thread_sync_wait
+race:render_thread_cb

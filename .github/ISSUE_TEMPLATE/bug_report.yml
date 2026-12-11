@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please check that the bug is not already in the issue list.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - On the CardputerZero
+        - In the desktop simulator
+        - While building or running the tests
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Keychain Camera version or commit
+      placeholder: 0.1.0 or a commit hash
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Put this .cube file in ...
+        2. Press ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      description: Terminal output, test failures or the app log. Attach the .cube file if one is involved.
+      render: text

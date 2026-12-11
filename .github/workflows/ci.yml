@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUILD_DEPS: >-
+    build-essential cmake ninja-build git ca-certificates
+    libpng-dev libjpeg-dev libfmt-dev libsdl2-dev libfreetype-dev zlib1g-dev
+
+jobs:
+  test:
+    name: Tests (${{ matrix.config }})
+    runs-on: ubuntu-24.04
+    # Debian 13 is the CardputerZero OS and the documented development setup.
+    container:
+      image: debian:trixie
+      options: --cap-add=SYS_PTRACE  # LeakSanitizer needs ptrace inside containers
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - config: Debug, ASan + UBSan
+            workflow: linux-x86-64-test
+          - config: Release
+            workflow: linux-x86-64-test-rel
+          - config: ThreadSanitizer
+            workflow: linux-x86-64-test-tsan
+    steps:
+      - name: Install build dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends $BUILD_DEPS
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Cache downloaded dependencies (LVGL, doctest, miniaudio)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .cache
+          key: deps-${{ hashFiles('cmake/dependencies.cmake', 'tests/CMakeLists.txt') }}
+      - name: Configure, build and test
+        run: cmake --workflow --preset ${{ matrix.workflow }}
+
+  coverage:
+    name: Coverage (at least 90% of lines)
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Install build dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends $BUILD_DEPS python3-venv
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Install pinned developer tools
+        run: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+      - name: Build and test, recording which lines run
+        run: cmake --workflow --preset linux-x86-64-test-coverage
+      - name: Report, and fail below 90%
+        run: >-
+          .venv/bin/gcovr -r . build/linux-x86-64-coverage --filter src/
+          --sort uncovered-number --fail-under-line 90
+
+  lint:
+    name: Format and static analysis
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Install build dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends $BUILD_DEPS python3-venv
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Install pinned developer tools
+        run: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+      - name: Let git work in the checkout (owned by the runner, used by root in the container)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: pre-commit (formatting and file hygiene)
+        run: .venv/bin/pre-commit run --all-files --show-diff-on-failure
+      - name: Built-in looks and the shutter sound match their generators
+        run: |
+          python3 tools/make_looks.py /tmp/looks
+          diff -r assets/looks /tmp/looks
+          python3 tools/make_sounds.py /tmp/sounds
+          cmp assets/sounds/shutter.wav /tmp/sounds/shutter.wav
+      - name: clang-tidy (warnings are errors)
+        run: |
+          cmake --preset linux-x86-64 -DKCAM_CLANG_TIDY=ON -DKCAM_SANITIZE=OFF
+          cmake --build --preset linux-x86-64-dbg
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Build the site (broken links fail the build)
+        run: mkdocs build --strict

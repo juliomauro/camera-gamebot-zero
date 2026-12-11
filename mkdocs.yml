@@ -1,0 +1,53 @@
+site_name: GameBot Camera
+site_description: A Game Boy Camera for the M5Stack CardputerZero
+site_url: https://juliomauro.github.io/camera-gamebot-zero/
+repo_url: https://github.com/juliomauro/camera-gamebot-zero
+repo_name: juliomauro/camera-gamebot-zero
+edit_uri: edit/main/docs/
+copyright: GameBot Camera is MIT licensed. Not affiliated with M5Stack or any camera or film brand.
+
+theme:
+  name: material
+  logo: assets/logo.png
+  favicon: assets/logo.png
+  font: false  # system fonts: no requests to external font services
+  palette:
+    - scheme: washi
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: sumi
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.footer
+    - toc.follow
+
+extra_css:
+  - stylesheets/gbcam.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      check_paths: true
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Using GameBot Camera: usage.md
+  - Design: design.md
+  - Architecture: architecture.md
+  - Changelog: changelog.md
+  - Contributing: contributing.md
