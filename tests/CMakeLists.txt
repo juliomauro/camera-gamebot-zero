@@ -84,7 +84,7 @@ else()
     # The whole app, end to end, in the desktop simulator without a window.
     add_test(NAME "the app starts, shows a photo full screen, takes a screenshot and exits"
         COMMAND "${CMAKE_COMMAND}"
-            -DAPP=$<TARGET_FILE:keychain-camera>
+            -DAPP=$<TARGET_FILE:gbcam>
             -DWORK=${CMAKE_CURRENT_BINARY_DIR}/app-smoke
             -DPHOTO=${CMAKE_CURRENT_SOURCE_DIR}/data/photo.jpg
             -P "${CMAKE_CURRENT_SOURCE_DIR}/app_smoke.cmake")

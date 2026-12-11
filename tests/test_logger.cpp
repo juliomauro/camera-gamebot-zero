@@ -8,9 +8,9 @@
 #include "logger/logger.h"
 
 TEST_CASE("log lines name the app and the level") {
-  CHECK(logger::line(logger::Level::INFO, "ready") == "keychain-camera INFO: ready");
-  CHECK(logger::line(logger::Level::WARN, "slow") == "keychain-camera WARN: slow");
-  CHECK(logger::line(logger::Level::ERROR, "no display") == "keychain-camera ERROR: no display");
+  CHECK(logger::line(logger::Level::INFO, "ready") == "gamebot-camera INFO: ready");
+  CHECK(logger::line(logger::Level::WARN, "slow") == "gamebot-camera WARN: slow");
+  CHECK(logger::line(logger::Level::ERROR, "no display") == "gamebot-camera ERROR: no display");
 }
 
 TEST_CASE("messages are formatted and written to the log stream, one per line") {
@@ -21,7 +21,7 @@ TEST_CASE("messages are formatted and written to the log stream, one per line") 
   logger::error("{}", "no display");
   std::clog.rdbuf(old);
   CHECK(captured.str() ==
-        "keychain-camera INFO: 6 looks loaded\n"
-        "keychain-camera WARN: cannot open /tmp/x\n"
-        "keychain-camera ERROR: no display\n");
+        "gamebot-camera INFO: 6 looks loaded\n"
+        "gamebot-camera WARN: cannot open /tmp/x\n"
+        "gamebot-camera ERROR: no display\n");
 }

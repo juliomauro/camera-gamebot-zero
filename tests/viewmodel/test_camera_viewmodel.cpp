@@ -20,7 +20,6 @@
 #include "support/test_paths.h"
 #include "viewmodel/camera_viewmodel.h"
 
-using kcam::looks::CubeLut;
 using kcam::looks::Look;
 using kcam::looks::read_last_look;
 using kcam::looks::write_last_look;
@@ -52,22 +51,24 @@ struct Camera {
 
 using PhotoPromise = std::promise<std::optional<std::string>>;
 
-// A photo handler that returns the outcome the test sets later, and counts its calls.
+// A photo handler that returns the outcome the test sets later, and records its call.
 struct SlowCamera {
   CameraViewModel::PhotoHandler handler() {
-    return [this](const CubeLut* look) {
+    return [this](const std::string& palette, bool caption) {
       ++calls;
-      look_given = look;
+      palette_given = palette;
+      caption_given = caption;
       return result.get_future();
     };
   }
   PhotoPromise result;
-  int calls                 = 0;
-  const CubeLut* look_given = nullptr;
+  int calls = 0;
+  std::string palette_given;
+  bool caption_given = false;
 };
 
 CameraViewModel::PhotoHandler finished_with(const std::optional<std::string>& outcome) {
-  return [outcome](const CubeLut*) {
+  return [outcome](const std::string&, bool) {
     PhotoPromise done;
     done.set_value(outcome);
     return done.get_future();
@@ -76,23 +77,22 @@ CameraViewModel::PhotoHandler finished_with(const std::optional<std::string>& ou
 
 }  // namespace
 
-TEST_CASE("the camera starts on Natural, ready") {
+TEST_CASE("the camera starts on the first palette, ready") {
   Camera camera;
-  CHECK(camera.name() == "Natural");
+  CHECK(camera.name() == "DMG");
   CHECK(camera.position() == "1/6");
   CHECK(camera.status().empty());  // nothing to say
   CHECK(number(camera.vm.look_index_subject()) == 0);
-  CHECK(camera.vm.current_lut() == nullptr);
+  CHECK(camera.vm.current_palette() == "dmg");  // the first slot is the DMG palette
 }
 
-TEST_CASE("7 and 5 move through the looks and wrap around") {
+TEST_CASE("7 and 5 move through the palettes and wrap around") {
   Camera camera;
   camera.vm.press(Key::SEVEN);
   CHECK(camera.name() == "Cool Morning");
   CHECK(camera.position() == "2/6");
   CHECK(number(camera.vm.look_index_subject()) == 1);
-  REQUIRE(camera.vm.current_lut() != nullptr);
-  CHECK(camera.vm.current_lut()->title == "Cool Morning");
+  CHECK(camera.vm.current_palette() == "cool");
 
   camera.vm.press(Key::FIVE);
   camera.vm.press(Key::FIVE);
@@ -100,38 +100,28 @@ TEST_CASE("7 and 5 move through the looks and wrap around") {
   CHECK(camera.position() == "6/6");
 }
 
-TEST_CASE("8 switches to a real look, never the current one") {
+TEST_CASE("8 turns the frame caption off and on") {
   Camera camera;
-  for (int i = 0; i < 20; ++i) {
-    const auto before = number(camera.vm.look_index_subject());
-    camera.vm.press(Key::EIGHT);
-    CHECK(number(camera.vm.look_index_subject()) != 0);
-    CHECK(number(camera.vm.look_index_subject()) != before);
-    CHECK(camera.status().empty());  // the new name says it all
-  }
+  CHECK(camera.vm.caption_on());
+  CHECK(text(camera.vm.caption_subject()) == "NAME");
+
+  camera.vm.press(Key::EIGHT);
+  CHECK_FALSE(camera.vm.caption_on());
+  CHECK(text(camera.vm.caption_subject()) == "NO NAME");
+  CHECK(camera.status() == "Name off");
+
+  camera.vm.press(Key::EIGHT);
+  CHECK(camera.vm.caption_on());
+  CHECK(text(camera.vm.caption_subject()) == "NAME");
+  CHECK(camera.status() == "Name on");
 }
 
-TEST_CASE("the same seed draws the same surprises") {
-  Camera first;
-  Camera second;
-  for (int i = 0; i < 5; ++i) {
-    first.vm.press(Key::EIGHT);
-    second.vm.press(Key::EIGHT);
-    CHECK(first.name() == second.name());
-  }
-}
-
-TEST_CASE("8 without looks says there is nothing to draw") {
-  ensure_lvgl();
-  CameraViewModel vm{SEED};
-  vm.set_looks({});
-  vm.press(Key::EIGHT);
-  CHECK(text(vm.look_name_subject()) == "Natural");
-  CHECK(text(vm.look_position_subject()) == "1/1");
-  CHECK(text(vm.status_subject()) == "No looks");
-
-  vm.press(Key::SEVEN);  // only Natural: stays there
-  CHECK(text(vm.look_name_subject()) == "Natural");
+TEST_CASE("8 toggles the caption without moving the palette") {
+  Camera camera;
+  const auto before = number(camera.vm.look_index_subject());
+  camera.vm.press(Key::EIGHT);
+  CHECK(number(camera.vm.look_index_subject()) == before);
+  CHECK(camera.name() == "DMG");
 }
 
 TEST_CASE("without a camera the shutter says so instead of pretending, every time") {
@@ -145,20 +135,20 @@ TEST_CASE("without a camera the shutter says so instead of pretending, every tim
   CHECK(camera.status() == "No camera");
 }
 
-TEST_CASE("a photo is taken in the background with the look, and reported when done") {
+TEST_CASE("a photo is taken in the background with the palette, and reported when done") {
   Camera camera;
   SlowCamera slow;
-  camera.vm.press(Key::SEVEN);  // Cool Morning
+  camera.vm.press(Key::SEVEN);  // Cool Morning -> palette "cool"
   camera.vm.set_photo_handler(slow.handler());
 
   camera.vm.press(Key::SIX);
   CHECK(camera.status() == "…");
-  REQUIRE(slow.look_given != nullptr);
-  CHECK(slow.look_given->title == "Cool Morning");
+  CHECK(slow.palette_given == "cool");
+  CHECK(slow.caption_given);  // the caption is on by default
   CHECK(camera.vm.photo_in_progress());
 
   camera.vm.press(Key::SIX);    // still busy: ignored
-  camera.vm.press(Key::SEVEN);  // look locked while shooting
+  camera.vm.press(Key::SEVEN);  // palette locked while shooting
   camera.vm.press(Key::FIVE);
   camera.vm.poll();  // not finished yet
   CHECK(slow.calls == 1);
@@ -173,24 +163,21 @@ TEST_CASE("a photo is taken in the background with the look, and reported when d
   CHECK(camera.name() == "Faded Print");
 }
 
-TEST_CASE("8 while a photo is being taken keeps the look and the status") {
+TEST_CASE("the caption state is passed to the photo handler") {
   Camera camera;
   SlowCamera slow;
   camera.vm.set_photo_handler(slow.handler());
+  camera.vm.press(Key::EIGHT);  // caption off
   camera.vm.press(Key::SIX);
-
-  camera.vm.press(Key::EIGHT);
-
-  CHECK(camera.name() == "Natural");
-  CHECK(camera.status() == "…");  // not "No looks": there are looks, it is just busy
+  CHECK_FALSE(slow.caption_given);
   slow.result.set_value(std::nullopt);
   camera.vm.wait_for_photo();
 }
 
-TEST_CASE("a new look clears what was said about the last photo") {
+TEST_CASE("a new palette clears what was said about the last photo") {
   Camera camera;
   camera.vm.set_photo_handler(finished_with(std::nullopt));
-  for (const Key key : {Key::FIVE, Key::SEVEN, Key::EIGHT}) {
+  for (const Key key : {Key::FIVE, Key::SEVEN}) {
     camera.vm.press(Key::SIX);
     camera.vm.poll();
     REQUIRE(camera.status() == "Saved");
@@ -217,7 +204,7 @@ TEST_CASE("polling or waiting without a photo in progress changes nothing") {
 
 TEST_CASE("waiting for a photo finishes it even if nobody polls") {
   Camera camera;
-  camera.vm.set_photo_handler([](const CubeLut*) {
+  camera.vm.set_photo_handler([](const std::string&, bool) {
     return std::async(std::launch::async, [] {
       std::this_thread::sleep_for(std::chrono::milliseconds(30));
       return std::optional<std::string>();
@@ -237,7 +224,7 @@ TEST_CASE("keys that belong to the app do nothing on the camera page") {
   for (const Key key : {Key::FOUR, Key::ESCAPE, Key::HELP, Key::SCREENSHOT}) {
     camera.vm.press(key);
   }
-  CHECK(camera.name() == "Natural");
+  CHECK(camera.name() == "DMG");
   CHECK(camera.status().empty());
 }
 
@@ -268,7 +255,7 @@ TEST_CASE("the shutter sound plays once for each photo actually taken") {
   camera.vm.wait_for_photo();
 }
 
-TEST_CASE("the app opens on the look that was in use last time") {
+TEST_CASE("the app opens on the palette that was in use last time") {
   ensure_lvgl();
   const TempDir dir;
   REQUIRE(write_last_look(dir / "last_look", "pop"));
@@ -280,7 +267,7 @@ TEST_CASE("the app opens on the look that was in use last time") {
   CHECK(text(vm.look_position_subject()) == "5/6");
 }
 
-TEST_CASE("every change of look is remembered") {
+TEST_CASE("every change of palette is remembered") {
   ensure_lvgl();
   const TempDir dir;
   CameraViewModel vm{SEED};
@@ -293,41 +280,39 @@ TEST_CASE("every change of look is remembered") {
   CHECK(read_last_look(dir / "last_look") == "faded");
   vm.press(Key::FIVE);
   vm.press(Key::FIVE);
-  CHECK(read_last_look(dir / "last_look").empty());  // Natural
+  CHECK(read_last_look(dir / "last_look").empty());  // the first slot
 
-  vm.press(Key::EIGHT);
-  CHECK_FALSE(read_last_look(dir / "last_look").empty());
   CameraViewModel restarted{SEED};
   restarted.set_last_look_file(dir / "last_look");
   restarted.set_looks(builtin_looks());
   CHECK(text(restarted.look_name_subject()) == text(vm.look_name_subject()));
 }
 
-TEST_CASE("a remembered look that is gone starts on Natural and is kept until a change") {
+TEST_CASE("a remembered palette that is gone starts on the first slot and is kept until a change") {
   ensure_lvgl();
   const TempDir dir;
   REQUIRE(write_last_look(dir / "last_look", "deleted-look"));
   CameraViewModel vm{SEED};
   vm.set_last_look_file(dir / "last_look");
   vm.set_looks(builtin_looks());
-  CHECK(text(vm.look_name_subject()) == "Natural");
+  CHECK(text(vm.look_name_subject()) == "DMG");
   CHECK(read_last_look(dir / "last_look") == "deleted-look");
 
   vm.press(Key::SEVEN);
   CHECK(read_last_look(dir / "last_look") == "cool");
 }
 
-TEST_CASE("a remembered look is ignored when there are no looks at all") {
+TEST_CASE("a remembered palette is ignored when there are no palettes at all") {
   ensure_lvgl();
   const TempDir dir;
   REQUIRE(write_last_look(dir / "last_look", "pop"));
   CameraViewModel vm{SEED};
   vm.set_last_look_file(dir / "last_look");
   vm.set_looks({});
-  CHECK(text(vm.look_name_subject()) == "Natural");
+  CHECK(text(vm.look_name_subject()) == "DMG");
 }
 
-TEST_CASE("without a file to remember in, looks still change") {
+TEST_CASE("without a file to remember in, palettes still change") {
   Camera camera;  // no set_last_look_file
   camera.vm.press(Key::SEVEN);
   CHECK(camera.name() == "Cool Morning");

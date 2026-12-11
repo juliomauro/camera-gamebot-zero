@@ -30,8 +30,8 @@ lv_obj_t* make_bar(lv_obj_t* parent, int y, int height) {
 }
 
 // A filled rectangle in `color` at `opa` (the crop shades, guide lines and corner ticks).
-lv_obj_t* make_rect(lv_obj_t* parent, int x, int y, int w, int h, std::uint32_t color,
-                    lv_opa_t opa) {
+lv_obj_t*
+make_rect(lv_obj_t* parent, int x, int y, int w, int h, std::uint32_t color, lv_opa_t opa) {
   lv_obj_t* r = make_box(parent, w, h);
   lv_obj_set_pos(r, x, y);
   lv_obj_set_style_bg_color(r, rgb(color), 0);
@@ -63,8 +63,8 @@ CameraScreen::CameraScreen(viewmodel::AppViewModel& app, platform::Assets& asset
       preview_(content(), SCREEN_WIDTH, SCREEN_HEIGHT) {
   lv_obj_set_pos(preview_.obj(), 0, 0);
 
-  const lv_font_t* small     = assets.text_font(11, platform::Weight::BOLD);
-  const lv_font_t* icon_font = assets.icon_font(18);
+  const lv_font_t* small      = assets.text_font(11, platform::Weight::BOLD);
+  const lv_font_t* icon_font  = assets.icon_font(18);
   const lv_font_t* shoot_font = assets.icon_font(24);
 
   // Crop guide: darken the two columns outside the 8:7 capture area, then bracket it brightly.
@@ -74,7 +74,7 @@ CameraScreen::CameraScreen(viewmodel::AppViewModel& app, platform::Assets& asset
   make_rect(content(), GUIDE_R, BAR_H, 2, SCREEN_HEIGHT - 2 * BAR_H, DMG_LIGHT, LV_OPA_COVER);
   for (int side = 0; side < 2; ++side) {
     const int x = side == 0 ? GUIDE_X - 2 : GUIDE_R - 12;
-    make_rect(content(), x, BAR_H, 14, 3, DMG_LIGHT, LV_OPA_COVER);               // top tick
+    make_rect(content(), x, BAR_H, 14, 3, DMG_LIGHT, LV_OPA_COVER);                      // top tick
     make_rect(content(), x, SCREEN_HEIGHT - BAR_H - 3, 14, 3, DMG_LIGHT, LV_OPA_COVER);  // bottom
   }
 
@@ -94,11 +94,11 @@ CameraScreen::CameraScreen(viewmodel::AppViewModel& app, platform::Assets& asset
 
   // Bottom HUD: the five keys 4..8 as Phosphor icons, left to right, shoot emphasised.
   lv_obj_t* bottom = make_bar(content(), SCREEN_HEIGHT - BAR_H, BAR_H);
-  make_icon(bottom, icon_font, icon::IMAGES, 30, 1);       // 4 gallery
-  make_icon(bottom, icon_font, icon::CARET_LEFT, 96, 1);   // 5 previous palette
-  make_icon(bottom, shoot_font, icon::CAMERA, 160, -3);    // 6 shoot
-  make_icon(bottom, icon_font, icon::CARET_RIGHT, 224, 1); // 7 next palette
-  make_icon(bottom, icon_font, icon::SPARKLE, 290, 1);     // 8 toggle caption
+  make_icon(bottom, icon_font, icon::IMAGES, 30, 1);        // 4 gallery
+  make_icon(bottom, icon_font, icon::CARET_LEFT, 96, 1);    // 5 previous palette
+  make_icon(bottom, shoot_font, icon::CAMERA, 160, -3);     // 6 shoot
+  make_icon(bottom, icon_font, icon::CARET_RIGHT, 224, 1);  // 7 next palette
+  make_icon(bottom, icon_font, icon::SPARKLE, 290, 1);      // 8 toggle caption
 
   // Status line (saved / errors / "Name on/off"), driven by the view model; empty when quiet.
   lv_obj_t* status = make_label(content(), small, DMG_LIGHT);

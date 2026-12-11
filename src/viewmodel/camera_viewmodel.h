@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // The camera page: the look in use, the shutter and the live viewfinder.
-// Keys: 5 previous look, 6 take a photo, 7 next look, 8 surprise look.
+// Keys: 5 previous palette, 6 take a photo, 7 next palette, 8 caption on/off.
 
 #pragma once
 
@@ -45,12 +45,12 @@ class CameraViewModel {
   bool photo_in_progress() const;
 
   lv_subject_t* look_name_subject();
-  lv_subject_t* look_position_subject();            // "2/6"
-  lv_subject_t* look_index_subject();               // 0 = Natural
-  lv_subject_t* status_subject();                   // "" when there is nothing to say
-  lv_subject_t* caption_subject();                  // "NAME" or "NO NAME": the frame caption
-  std::string current_palette() const;  // the gb palette id of the selected look
-  bool caption_on() const;              // whether the saved frame carries the M5STACK caption
+  lv_subject_t* look_position_subject();  // "2/6"
+  lv_subject_t* look_index_subject();     // 0 = Natural
+  lv_subject_t* status_subject();         // "" when there is nothing to say
+  lv_subject_t* caption_subject();        // "NAME" or "NO NAME": the frame caption
+  std::string current_palette() const;    // the gb palette id of the selected look
+  bool caption_on() const;                // whether the saved frame carries the M5STACK caption
   kcam::camera::LatestFrame* viewfinder() const;
 
  private:

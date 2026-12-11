@@ -28,6 +28,9 @@ class CameraScreen : public PageScreen {
 
   void tick();  // renders the live Game Boy preview and finishes a photo; runs every TICK_MS
 
+  const Rgb565Image& preview() const { return preview_; }  // the full-screen Game Boy viewfinder
+  bool has_frame() const { return had_frame_; }            // a camera frame has arrived
+
  private:
   viewmodel::CameraViewModel& camera_;
   Rgb565Image preview_;  // full-screen live Game Boy viewfinder

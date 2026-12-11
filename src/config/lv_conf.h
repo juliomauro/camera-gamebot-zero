@@ -7,4 +7,4 @@
 #include "lv_conf_cm0.h"
 #endif
 
-#endif // LV_CONF_H
+#endif  // LV_CONF_H

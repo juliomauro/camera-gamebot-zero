@@ -89,9 +89,9 @@ TEST_CASE("a photo is saved in the folder, named from the clock") {
   const CameraLink link(l.camera, l.backend(), l.photos / "new", fixed_time);
   l.shoot();
   CHECK(l.status() == "Saved");
-  CHECK(fs::exists(l.photos / "new" / "KC_20261129_120000.jpg"));
+  CHECK(fs::exists(l.photos / "new" / "GB_20261129_120000.jpg"));
   l.shoot();
-  CHECK(fs::exists(l.photos / "new" / "KC_20261129_120000_2.jpg"));
+  CHECK(fs::exists(l.photos / "new" / "GB_20261129_120000_2.jpg"));
 }
 
 TEST_CASE("a camera error and a save error say so, briefly") {

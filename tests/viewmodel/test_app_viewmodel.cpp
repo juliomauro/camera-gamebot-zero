@@ -186,7 +186,7 @@ TEST_CASE("Fn+H opens and closes the help, which keeps other keys away") {
 
   app.tap(Key::SEVEN);
   app.tap(Key::FOUR);
-  CHECK(app.look() == "Natural");
+  CHECK(app.look() == "DMG");
   CHECK(app.page() == Page::CAMERA);
 
   app.tap(Key::HELP);

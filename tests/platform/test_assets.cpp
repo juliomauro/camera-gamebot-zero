@@ -41,7 +41,7 @@ TEST_CASE("the default folders start with the repository's assets") {
   const auto roots = Assets::default_roots();
   REQUIRE(roots.size() == 2);
   CHECK(roots[0] == fs::path(KCAM_SOURCE_DIR "/assets"));  // where this build came from
-  CHECK(roots[1] == fs::path("/usr/share/keychain-camera"));
+  CHECK(roots[1] == fs::path("/usr/share/gbcam"));
 }
 
 TEST_CASE("fonts are never null, even without any font file") {

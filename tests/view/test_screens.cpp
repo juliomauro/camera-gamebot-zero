@@ -10,6 +10,7 @@
 #include <future>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "app/screen_manager.h"
 #include "camera/latest_frame.h"
@@ -19,7 +20,6 @@
 #include "support/lvgl_test.h"
 #include "support/temp_dir.h"
 #include "support/test_paths.h"
-#include "ui/test_scene.h"
 #include "view/screens/camera_screen.h"
 #include "view/screens/gallery_screen.h"
 #include "view/theme.h"
@@ -33,29 +33,43 @@ using viewmodel::KeyAction;
 
 namespace {
 
+constexpr std::uint16_t DMG_DARK = kcam::photo::pack_rgb565(0x0F, 0x38, 0x0F);
+
 platform::Assets& assets() {
   static platform::Assets shared({assets_dir()});
   return shared;
 }
 
-// The app with the built-in looks and a folder for photos.
+// The Game Boy palettes the real app uses (index 0 is the default DMG).
+std::vector<kcam::looks::Look> gb_palettes() {
+  return {
+      {"bgb", "Green", {}},
+      {"pocket", "Pocket", {}},
+      {"gray", "Gray", {}},
+      {"amber", "Amber", {}},
+      {"ice", "Ice", {}},
+      {"color", "Color", {}},
+  };
+}
+
+// The app with the Game Boy palettes and a folder for photos.
 struct Screens : WithLvgl {
   Screens() {
-    app.camera().set_looks(kcam::looks::load_looks({builtin_looks_dir()}).looks);
+    app.camera().set_looks(gb_palettes());
     app.set_photos_folder(photos.path());
   }
   void tap(Key key) {
     app.key(key, KeyAction::PRESS);
     app.key(key, KeyAction::RELEASE);
   }
-  // A flat 1640x1232 photo of `rgb`, like the camera's, named so it sorts as photo `n`.
+  // A flat 1640x1232 photo of `rgb`, like a saved one, named so it sorts as photo `n`.
   void add_photo(int n, std::uint8_t r, std::uint8_t g, std::uint8_t b) const {
     kcam::photo::Image image{1640, 1232, {}};
     image.rgb.reserve(1640U * 1232U * 3U);
     for (int i = 0; i < 1640 * 1232; ++i) {
       image.rgb.insert(image.rgb.end(), {r, g, b});
     }
-    const fs::path path = photos / ("KC_2026112" + std::to_string(n) + "_120000.jpg");
+    const fs::path path = photos / ("GB_2026112" + std::to_string(n) + "_120000.jpg");
     REQUIRE_FALSE(kcam::photo::write_jpeg(path, image, 90).has_value());
   }
 
@@ -76,41 +90,30 @@ bool mostly_red(std::uint16_t pixel) {
 
 }  // namespace
 
-TEST_CASE("a page has the title bar on top, the content, and the key bar below") {
+TEST_CASE("the camera screen fills the whole screen with no chrome") {
   Screens s;
   const CameraScreen screen(s.app, assets());
   lv_obj_update_layout(screen.root());
   CHECK(lv_obj_get_width(screen.root()) == view::SCREEN_WIDTH);
   CHECK(lv_obj_get_height(screen.root()) == view::SCREEN_HEIGHT);
-  CHECK(lv_obj_get_y(screen.content()) == view::TITLE_BAR_HEIGHT);
-  CHECK(lv_obj_get_height(screen.content()) ==
-        view::SCREEN_HEIGHT - view::TITLE_BAR_HEIGHT - view::KEY_BAR_HEIGHT);
+  CHECK(lv_obj_get_y(screen.content()) == 0);
+  CHECK(lv_obj_get_height(screen.content()) == view::SCREEN_HEIGHT);
 }
 
-TEST_CASE("without a camera the viewfinder shows the test scene, marked SIMULATION") {
+TEST_CASE("the camera screen has no frame until the camera delivers one") {
   Screens s;
   CameraScreen screen(s.app, assets());
-  CHECK(screen.simulated());
-  CHECK(screen.viewfinder().pixels() == kcam::ui::make_test_scene(144, 108));
-  screen.tick();
-  CHECK(screen.simulated());
+  CHECK_FALSE(screen.has_frame());
+  screen.tick();  // no viewfinder set: still nothing
+  CHECK_FALSE(screen.has_frame());
 }
 
-TEST_CASE("the viewfinder shows the look in use, and Natural again unchanged") {
-  Screens s;
-  const CameraScreen screen(s.app, assets());
-  const auto natural = screen.viewfinder().pixels();
-  s.tap(Key::SEVEN);  // Cool Morning
-  CHECK(screen.viewfinder().pixels() != natural);
-  s.tap(Key::FIVE);
-  CHECK(screen.viewfinder().pixels() == natural);
-}
-
-TEST_CASE("camera frames replace the test scene, with the look applied") {
+TEST_CASE("camera frames fill the Game Boy preview, and a palette change re-renders it") {
   Screens s;
   kcam::camera::LatestFrame frames;
   s.app.camera().set_viewfinder(&frames);
   CameraScreen screen(s.app, assets());
+  const auto blank = screen.preview().pixels();
 
   kcam::camera::Frame red{{144, 108}, {}};
   for (int i = 0; i < 144 * 108; ++i) {
@@ -118,20 +121,21 @@ TEST_CASE("camera frames replace the test scene, with the look applied") {
   }
   frames.put(red);
   advance(CameraScreen::TICK_MS);  // the screen's own timer takes the frame
-  CHECK_FALSE(screen.simulated());
-  CHECK(middle(screen.viewfinder()) == 0xF800);
+  CHECK(screen.has_frame());
+  CHECK(screen.preview().pixels() != blank);  // the viewfinder is no longer empty
 
-  s.tap(Key::SEVEN);  // a look changes even a plain red
-  CHECK(middle(screen.viewfinder()) != 0xF800);
-  screen.tick();  // no new frame: nothing changes
-  CHECK_FALSE(screen.simulated());
+  const auto dmg = screen.preview().pixels();
+  s.tap(Key::SEVEN);  // the Green palette dithers the same red into other tones
+  frames.put(red);
+  advance(CameraScreen::TICK_MS);
+  CHECK(screen.preview().pixels() != dmg);
   s.app.camera().set_viewfinder(nullptr);
 }
 
 TEST_CASE("the camera screen finishes a photo while it runs") {
   Screens s;
   CameraScreen screen(s.app, assets());
-  s.app.camera().set_photo_handler([](const kcam::looks::CubeLut*) {
+  s.app.camera().set_photo_handler([](const std::string&, bool) {
     std::promise<std::optional<std::string>> done;
     done.set_value(std::nullopt);
     return done.get_future();
@@ -142,7 +146,7 @@ TEST_CASE("the camera screen finishes a photo while it runs") {
   CHECK(text(s.app.camera().status_subject()) == "Saved");
 }
 
-TEST_CASE("the gallery shows the newest photo where the viewfinder is") {
+TEST_CASE("the gallery shows the newest photo centred on the screen") {
   Screens s;
   s.add_photo(1, 0, 0, 255);
   s.add_photo(2, 255, 0, 0);
@@ -162,26 +166,26 @@ TEST_CASE("6 shows the whole photo over the full screen, and ESC brings the gall
   const GalleryScreen screen(s.app, assets());
   s.tap(Key::SIX);
   CHECK(screen.full_screen());
-  CHECK(screen.full_photo().width() == 226);
+  CHECK(screen.full_photo().width() == 165);
   CHECK(screen.full_photo().height() == 170);
   CHECK(mostly_red(middle(screen.full_photo())));
-  CHECK(mostly_red(screen.full_photo().pixels()[0]));  // 4:3 in 4:3: nothing cut, no bars
+  CHECK(mostly_red(screen.full_photo().pixels()[0]));  // the whole photo is red
   s.tap(Key::ESCAPE);
   CHECK_FALSE(screen.full_screen());
 }
 
-TEST_CASE("an empty gallery shows black, and a damaged photo too") {
+TEST_CASE("an empty gallery shows the DMG background, and a damaged photo too") {
   Screens s;
   s.tap(Key::FOUR);
   const GalleryScreen empty(s.app, assets());
   const auto& pixels = empty.photo().pixels();
-  CHECK(std::all_of(pixels.begin(), pixels.end(), [](std::uint16_t p) { return p == 0; }));
+  CHECK(std::all_of(pixels.begin(), pixels.end(), [](std::uint16_t p) { return p == DMG_DARK; }));
   s.tap(Key::FOUR);
 
-  std::ofstream(s.photos / "KC_20261121_120000.jpg") << "not a jpeg";
+  std::ofstream(s.photos / "GB_20261121_120000.jpg") << "not a jpeg";
   s.tap(Key::FOUR);
   const GalleryScreen damaged(s.app, assets());
-  CHECK(middle(damaged.photo()) == 0);
+  CHECK(middle(damaged.photo()) == DMG_DARK);
   CHECK(text(s.app.gallery().position_subject()) == "1/1");
 }
 

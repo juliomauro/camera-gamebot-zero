@@ -6,6 +6,7 @@
 #include <array>
 #include <cerrno>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 
@@ -29,22 +30,29 @@ std::uint8_t to_byte(float value) {
 // 320x170 screen with this same band, so cropping the still to it before the Game Boy render
 // makes the saved photo match what the on-screen crop guide showed.
 Image center_crop_aspect(const Image& src, int aw, int ah) {
-  long cw = src.width;
-  long ch = static_cast<long>(src.width) * ah / aw;
-  if (static_cast<long>(src.width) * ah > static_cast<long>(src.height) * aw) {
-    cw = static_cast<long>(src.height) * aw / ah;
+  std::int64_t cw = src.width;
+  std::int64_t ch = static_cast<std::int64_t>(src.width) * ah / aw;
+  if (static_cast<std::int64_t>(src.width) * ah > static_cast<std::int64_t>(src.height) * aw) {
+    cw = static_cast<std::int64_t>(src.height) * aw / ah;
     ch = src.height;
   }
-  cw            = std::clamp<long>(cw, 1, src.width);
-  ch            = std::clamp<long>(ch, 1, src.height);
-  const long x0 = (src.width - cw) / 2;
-  const long y0 = (src.height - ch) / 2;
-  Image out{static_cast<int>(cw), static_cast<int>(ch),
-            std::vector<std::uint8_t>(static_cast<std::size_t>(cw) * ch * 3)};
-  for (long y = 0; y < ch; ++y) {
-    const std::uint8_t* s = src.rgb.data() + (static_cast<std::size_t>(y0 + y) * src.width + x0) * 3;
-    std::uint8_t* d       = out.rgb.data() + static_cast<std::size_t>(y) * cw * 3;
-    std::memcpy(d, s, static_cast<std::size_t>(cw) * 3);
+  cw                    = std::clamp<std::int64_t>(cw, 1, src.width);
+  ch                    = std::clamp<std::int64_t>(ch, 1, src.height);
+  const std::int64_t x0 = (src.width - cw) / 2;
+  const std::int64_t y0 = (src.height - ch) / 2;
+  Image out{
+      static_cast<int>(cw),
+      static_cast<int>(ch),
+      std::vector<std::uint8_t>(static_cast<std::size_t>(cw) * static_cast<std::size_t>(ch) * 3U),
+  };
+  for (std::int64_t y = 0; y < ch; ++y) {
+    const std::uint8_t* s =
+        src.rgb.data() + (static_cast<std::size_t>(y0 + y) * static_cast<std::size_t>(src.width) +
+                          static_cast<std::size_t>(x0)) *
+                             3U;
+    std::uint8_t* d =
+        out.rgb.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(cw) * 3U;
+    std::memcpy(d, s, static_cast<std::size_t>(cw) * 3U);
   }
   return out;
 }
@@ -215,7 +223,7 @@ std::variant<fs::path, std::string> save_photo(const camera::Frame& frame,
                                                bool caption,
                                                const fs::path& folder,
                                                const std::tm& when) {
-  constexpr int print_scale = 5;  // 150x154 frame -> 750x770 JPEG
+  constexpr int print_scale  = 5;  // 150x154 frame -> 750x770 JPEG
   std::optional<Image> image = i420_to_rgb(frame);
   if (!image.has_value()) {
     return std::string("the camera frame has the wrong size");

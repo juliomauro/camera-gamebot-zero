@@ -178,15 +178,15 @@ TEST_CASE("a full card reports an error, and only files are cleaned up") {
 TEST_CASE("photo names come from the time and never overwrite") {
   const TempDir dir;
   const fs::path first = kcam::photo::next_photo_path(dir.path(), fixed_time());
-  CHECK(first == dir.path() / "KC_20261128_090507.jpg");
+  CHECK(first == dir.path() / "GB_20261128_090507.jpg");
 
   touch(first);
   const fs::path second = kcam::photo::next_photo_path(dir.path(), fixed_time());
-  CHECK(second == dir.path() / "KC_20261128_090507_2.jpg");
+  CHECK(second == dir.path() / "GB_20261128_090507_2.jpg");
 
   touch(second);
   CHECK(kcam::photo::next_photo_path(dir.path(), fixed_time()) ==
-        dir.path() / "KC_20261128_090507_3.jpg");
+        dir.path() / "GB_20261128_090507_3.jpg");
 }
 
 TEST_CASE("any file can get a name from the time that never overwrites") {
@@ -200,29 +200,36 @@ TEST_CASE("any file can get a name from the time that never overwrites") {
         dir.path() / "other_20261128_090507.png");
 }
 
-TEST_CASE("saving a photo creates the folder and a readable JPEG with the look") {
+TEST_CASE("saving a photo creates the folder and a readable JPEG with the Game Boy frame") {
   const TempDir dir;
-  const fs::path folder = dir.path() / "Pictures" / "KeychainCamera";
-  CubeLut black;  // maps everything to black
-  black.size = 2;
-  black.table.assign(8, {0.0F, 0.0F, 0.0F});
+  const fs::path folder = dir.path() / "Pictures" / "GBCam";
 
   const auto saved =
-      kcam::photo::save_photo(flat_frame(16, 8, 255, 128, 128), &black, folder, fixed_time());
+      kcam::photo::save_photo(flat_frame(16, 8, 255, 128, 128), "dmg", true, folder, fixed_time());
 
   REQUIRE(std::holds_alternative<fs::path>(saved));
   const fs::path& path = std::get<fs::path>(saved);
   CHECK(path.parent_path() == folder);
   const Image back = read_jpeg(path);
-  CHECK(back.width == 16);
-  CHECK(back.rgb[0] < 8);  // white became black
+  CHECK(back.width == 750);   // the 150-wide print frame upscaled 5x
+  CHECK(back.height == 770);  // the 154-tall print frame upscaled 5x
+}
+
+TEST_CASE("an unknown palette falls back to DMG instead of failing") {
+  const TempDir dir;
+  const auto saved = kcam::photo::save_photo(flat_frame(16, 8, 128, 128, 128),
+                                             "not-a-palette",
+                                             false,
+                                             dir.path(),
+                                             fixed_time());
+  CHECK(std::holds_alternative<fs::path>(saved));
 }
 
 TEST_CASE("saving reports a bad frame instead of writing a file") {
   const TempDir dir;
   Frame broken = flat_frame(4, 2, 0, 128, 128);
   broken.bytes.resize(3);
-  const auto saved = kcam::photo::save_photo(broken, nullptr, dir.path(), fixed_time());
+  const auto saved = kcam::photo::save_photo(broken, "dmg", true, dir.path(), fixed_time());
   CHECK(std::holds_alternative<std::string>(saved));
   CHECK(fs::is_empty(dir.path()));
 }
@@ -274,7 +281,7 @@ TEST_CASE("a folder that cannot be written to gives an error and no photo") {
   const fs::path folder = dir.subfolder("read-only");
   fs::permissions(folder, fs::perms::owner_read | fs::perms::owner_exec);
   const auto result =
-      kcam::photo::save_photo(flat_frame(4, 2, 128, 128, 128), nullptr, folder, fixed_time());
+      kcam::photo::save_photo(flat_frame(4, 2, 128, 128, 128), "dmg", true, folder, fixed_time());
   fs::permissions(folder, fs::perms::owner_all);
   REQUIRE(std::holds_alternative<std::string>(result));
   CHECK(std::get<std::string>(result).find("cannot create") == 0);

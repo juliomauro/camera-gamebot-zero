@@ -50,8 +50,12 @@ std::vector<kcam::looks::Look> gb_palettes() {
     const char* name;
   };
   static constexpr Entry ENTRIES[] = {
-      {"bgb", "Green"},   {"pocket", "Pocket"}, {"gray", "Gray"},
-      {"amber", "Amber"}, {"ice", "Ice"},       {"color", "Color"},
+      {"bgb", "Green"},
+      {"pocket", "Pocket"},
+      {"gray", "Gray"},
+      {"amber", "Amber"},
+      {"ice", "Ice"},
+      {"color", "Color"},
   };
   std::vector<kcam::looks::Look> looks;
   looks.reserve(std::size(ENTRIES));
