@@ -332,7 +332,9 @@ class LibcameraBackend : public CameraBackend {
         buffer->metadata().status == libcamera::FrameMetadata::FrameCancelled) {
       return false;
     }
-    const libcamera::FrameBuffer::Plane& plane = buffer->planes()[0];
+    // Copy the plane descriptor out: planes() returns a temporary Span, so binding a
+    // reference into it would dangle (and trips -Wdangling-reference on GCC 13).
+    const libcamera::FrameBuffer::Plane plane = buffer->planes()[0];
     const MappedPlane mapped(plane.fd.get(), plane.offset, plane.length);
     if (!mapped.valid()) {
       return false;
