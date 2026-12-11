@@ -3,7 +3,7 @@
 ## Principles
 
 1. **Few features, done perfectly.** Every feature has tests, and anything not on the
-   [roadmap](roadmap.md) waits for a discussion.
+   the roadmap waits for a discussion.
 2. **Never freeze, never lie.** If something fails, say what and where. The app never hangs,
    and it never pretends hardware works when it does not.
 3. **Simple graphics.** Flat shapes, two neutral colours and one rainbow. No textures, gradients or
