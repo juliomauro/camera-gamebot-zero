@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="assets/images/gbcam_256.png" alt="GameBot Camera icon" width="150">
+  <img src="assets/images/gamebot-camera-logo.png" alt="GameBot Camera" width="280">
 </p>
-
-<h1 align="center">GameBot Camera</h1>
 
 <p align="center">
   <img src="docs/assets/screenshots/gbcam-viewfinder-dmg.png" alt="GameBot Camera viewfinder in the DMG palette" width="320">
