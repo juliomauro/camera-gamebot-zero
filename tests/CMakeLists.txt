@@ -42,6 +42,7 @@ add_executable(kcam_tests
     ui/test_gallery.cpp
     ui/test_test_scene.cpp
     ui/test_viewfinder.cpp
+    video/test_recorder.cpp
     view/test_palette.cpp
     view/test_screens.cpp
     view/test_theme.cpp

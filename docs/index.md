@@ -12,6 +12,7 @@ things, and each of them is covered by tests:
 - **A crop guide** marks the 8:7 region that becomes the photo.
 - **Seven palettes**: DMG green, Green, Pocket, Gray, Amber, Ice, and a posterized Color mode.
 - **The classic print frame** (`M5STACK` / `Cardputer Zero`), which you can switch off.
+- **Video recording** to MP4 in the same Game Boy look, started and stopped with `R`.
 - **A gallery** of your photos, newest first, full screen if you like, with a delete that asks first.
 
 ![GameBot Camera viewfinder in the DMG palette](assets/screenshots/gbcam-viewfinder-dmg.png)

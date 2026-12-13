@@ -176,8 +176,10 @@ TEST_CASE("the help card shows while the app says so, with a row per key") {
   CHECK_FALSE(hidden(card.obj()));
   w.tap(Key::ESCAPE);
   CHECK(hidden(card.obj()));
-  CHECK(view::HELP_ROWS.size() == 5);
-  CHECK(std::string(view::HELP_ROWS[4].keys) == "HOLD ESC");
+  CHECK(view::HELP_ROWS.size() == 6);
+  CHECK(std::string(view::HELP_ROWS[4].keys) == "R");
+  CHECK(std::string(view::HELP_ROWS[4].action) == "Record video");
+  CHECK(std::string(view::HELP_ROWS[5].keys) == "HOLD ESC");
 }
 
 TEST_CASE("the help card follows dark mode") {

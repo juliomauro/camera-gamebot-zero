@@ -110,6 +110,14 @@ CameraScreen::CameraScreen(viewmodel::AppViewModel& app, platform::Assets& asset
   lv_obj_set_pos(status, 0, SCREEN_HEIGHT - BAR_H - 20);
   lv_label_bind_text(status, camera_.status_subject(), nullptr);
 
+  // Recording badge: a red dot in the capture area's top-left, shown only while recording.
+  rec_badge_ = make_box(content(), 10, 10);
+  lv_obj_set_pos(rec_badge_, GUIDE_X + 6, BAR_H + 6);
+  lv_obj_set_style_bg_color(rec_badge_, rgb(0xE00000), 0);
+  lv_obj_set_style_bg_opa(rec_badge_, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(rec_badge_, LV_RADIUS_CIRCLE, 0);
+  lv_obj_add_flag(rec_badge_, LV_OBJ_FLAG_HIDDEN);
+
   // "NO SIGNAL" cover, created last so it sits on top, until the first camera frame arrives.
   no_signal_ = make_box(content(), SCREEN_WIDTH, SCREEN_HEIGHT);
   lv_obj_set_pos(no_signal_, 0, 0);
@@ -131,6 +139,11 @@ CameraScreen::~CameraScreen() { lv_timer_delete(timer_); }
 
 void CameraScreen::tick() {
   camera_.poll();
+  if (camera_.recording()) {
+    lv_obj_remove_flag(rec_badge_, LV_OBJ_FLAG_HIDDEN);
+  } else {
+    lv_obj_add_flag(rec_badge_, LV_OBJ_FLAG_HIDDEN);
+  }
   kcam::camera::LatestFrame* frames = camera_.viewfinder();
   if (frames == nullptr || !frames->take(frame_) || frame_.bytes.empty()) {
     return;

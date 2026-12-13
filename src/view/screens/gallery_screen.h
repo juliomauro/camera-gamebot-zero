@@ -28,8 +28,10 @@ class GalleryScreen : public PageScreen {
  private:
   viewmodel::GalleryViewModel& gallery_;
   Rgb565Image photo_;
+  lv_obj_t* video_badge_;  // "VIDEO" tag over the framed photo, for a video's poster
   lv_obj_t* full_screen_;  // DMG-dark, over everything, holding full_photo_
   Rgb565Image full_photo_;
+  lv_obj_t* full_video_badge_;  // the same tag over the full-screen photo
 };
 
 }  // namespace view

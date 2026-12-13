@@ -97,4 +97,11 @@ std::variant<camera::Frame, std::string> read_preview(const fs::path& path,
   return frame;
 }
 
+fs::path video_for(const fs::path& photo) { return fs::path(photo).replace_extension(".mp4"); }
+
+bool has_video(const fs::path& photo) {
+  std::error_code error;
+  return fs::is_regular_file(video_for(photo), error);
+}
+
 }  // namespace kcam::photo

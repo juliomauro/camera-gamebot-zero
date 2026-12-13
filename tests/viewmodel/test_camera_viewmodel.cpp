@@ -221,11 +221,83 @@ TEST_CASE("waiting for a photo finishes it even if nobody polls") {
 
 TEST_CASE("keys that belong to the app do nothing on the camera page") {
   Camera camera;
-  for (const Key key : {Key::FOUR, Key::ESCAPE, Key::HELP, Key::SCREENSHOT}) {
+  for (const Key key : {Key::ESCAPE, Key::HELP, Key::SCREENSHOT}) {
     camera.vm.press(key);
   }
   CHECK(camera.name() == "DMG");
   CHECK(camera.status().empty());
+}
+
+TEST_CASE("key 4 says there is no camera when recording is not wired") {
+  Camera camera;
+  camera.vm.press(Key::RECORD);
+  CHECK_FALSE(camera.vm.recording());
+  CHECK(camera.status() == "No camera");
+}
+
+TEST_CASE("key 4 starts and stops a recording") {
+  Camera camera;
+  std::string started_palette;
+  int stops = 0;
+  camera.vm.set_recording_handlers(
+      [&](const std::string& palette) {
+        started_palette = palette;
+        return std::optional<std::string>();
+      },
+      [&] {
+        ++stops;
+        return std::optional<std::string>();
+      },
+      [] { return true; });  // the encoder keeps running
+
+  camera.vm.press(Key::RECORD);
+  CHECK(camera.vm.recording());
+  CHECK(started_palette == "dmg");  // the default look's palette
+  CHECK(camera.status().rfind("REC", 0) == 0);
+
+  camera.vm.press(Key::RECORD);
+  CHECK_FALSE(camera.vm.recording());
+  CHECK(stops == 1);
+  CHECK(camera.status() == "Saved");
+}
+
+TEST_CASE("the look and the shutter are locked while recording") {
+  Camera camera;
+  camera.vm.set_recording_handlers([](const std::string&) { return std::optional<std::string>(); },
+                                   [] { return std::optional<std::string>(); },
+                                   [] { return true; });
+  const std::string before = camera.name();
+  camera.vm.press(Key::RECORD);
+  camera.vm.press(Key::SEVEN);  // next look: ignored while recording
+  camera.vm.press(Key::SIX);    // take a photo: ignored while recording
+  CHECK(camera.name() == before);
+  CHECK_FALSE(camera.vm.photo_in_progress());
+  CHECK(camera.vm.recording());
+}
+
+TEST_CASE("a recording that reaches its limit is finished by poll") {
+  Camera camera;
+  bool active = true;
+  camera.vm.set_recording_handlers([](const std::string&) { return std::optional<std::string>(); },
+                                   [] { return std::optional<std::string>(); },
+                                   [&active] { return active; });
+  camera.vm.press(Key::RECORD);
+  CHECK(camera.vm.recording());
+  active = false;  // the encoder stopped on its own (the time limit)
+  camera.vm.poll();
+  CHECK_FALSE(camera.vm.recording());
+  CHECK(camera.status() == "Saved");
+}
+
+TEST_CASE("a recording that will not start shows the error") {
+  Camera camera;
+  camera.vm.set_recording_handlers(
+      [](const std::string&) { return std::optional<std::string>("No space"); },
+      [] { return std::optional<std::string>(); },
+      [] { return true; });
+  camera.vm.press(Key::RECORD);
+  CHECK_FALSE(camera.vm.recording());
+  CHECK(camera.status() == "No space");
 }
 
 TEST_CASE("the viewfinder source is shared with the screen") {

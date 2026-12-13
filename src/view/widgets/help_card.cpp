@@ -7,11 +7,12 @@
 
 namespace view {
 
-const std::array<HelpRow, 5> HELP_ROWS = {
+const std::array<HelpRow, 6> HELP_ROWS = {
     HelpRow{"4", "Gallery / camera"},
     HelpRow{"5 / 7", "Look or photo"},
     HelpRow{"6", "Shoot / full screen"},
     HelpRow{"8", "Surprise / delete"},
+    HelpRow{"R", "Record video"},
     HelpRow{"HOLD ESC", "Exit"},
 };
 
@@ -45,7 +46,7 @@ HelpCard::HelpCard(lv_obj_t* parent, viewmodel::AppViewModel& app, platform::Ass
   lv_obj_set_style_bg_color(backdrop, lv_color_black(), 0);
   lv_obj_set_style_bg_opa(backdrop, LV_OPA_50, 0);
 
-  card_ = make_box(backdrop, 292, 146);
+  card_ = make_box(backdrop, 292, 163);
   lv_obj_center(card_);
   lv_obj_set_style_radius(card_, 6, 0);
   lv_obj_set_style_bg_opa(card_, LV_OPA_COVER, 0);

@@ -32,6 +32,7 @@ Bayer 4×4 dithering, the classic print frame.
 - **Seven palettes**, shown live: DMG green, Green, Pocket, Gray, Amber, Ice, and a posterized
   **Color** mode that keeps the real colours, just pixelated.
 - **The classic print frame** (`M5STACK` / `Cardputer Zero`), which you can switch off.
+- **Video**: record an MP4 in the same Game Boy look, with `R`.
 - **Gallery**: your photos, newest first, full screen if you like, with a delete that asks first.
 
 | Key | Camera | Gallery |
@@ -40,9 +41,10 @@ Bayer 4×4 dithering, the classic print frame.
 | `5` / `7` | Previous / next palette | Newer / older photo |
 | `6` | Take a photo | Full screen |
 | `8` | Caption on / off | Delete the photo (press `8` again to confirm) |
+| `R` | Record a video (press `R` again to stop) | &mdash; |
 | `ESC` | Hold to exit | Back to the camera, or cancel a delete |
 
-Photos go to `~/Pictures/GBCam`. Nothing leaves the device: no network, no account.
+Photos and videos go to `~/Pictures/GBCam`. Nothing leaves the device: no network, no account.
 
 ## Palettes
 

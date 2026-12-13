@@ -142,6 +142,20 @@ TEST_CASE("8 asks, and 8 again deletes the photo") {
   CHECK(gallery.files() == 0);
 }
 
+TEST_CASE("deleting a video's poster takes its .mp4 too") {
+  Gallery gallery(2);
+  const fs::path poster = gallery.dir / Gallery::name(2);  // the newest, shown first
+  const fs::path video  = fs::path(poster).replace_extension(".mp4");
+  std::ofstream(video) << "mp4";
+  CHECK(gallery.files() == 3);  // two posters and one video
+
+  gallery.vm.press(Key::EIGHT);
+  gallery.vm.press(Key::EIGHT);
+  CHECK_FALSE(fs::exists(poster));
+  CHECK_FALSE(fs::exists(video));
+  CHECK(gallery.files() == 1);  // only the other poster remains
+}
+
 TEST_CASE("deleting the oldest photo shows the one before it") {
   Gallery gallery(3);
   gallery.vm.press(Key::SEVEN);

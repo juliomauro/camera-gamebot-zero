@@ -21,7 +21,7 @@ struct HelpRow {
 };
 
 // What the card lists, top to bottom.
-extern const std::array<HelpRow, 5> HELP_ROWS;
+extern const std::array<HelpRow, 6> HELP_ROWS;
 
 class HelpCard {
  public:
@@ -36,7 +36,7 @@ class HelpCard {
 
   lv_obj_t* card_   = nullptr;
   lv_obj_t* footer_ = nullptr;
-  std::array<lv_obj_t*, 5> keys_{};
+  std::array<lv_obj_t*, 6> keys_{};
   Object backdrop_;  // last, so it goes first, taking its observers of this card with it
 };
 

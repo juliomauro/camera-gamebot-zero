@@ -43,6 +43,19 @@ lv_obj_t* make_icon(lv_obj_t* parent, const lv_font_t* font, const char* glyph, 
   return icon;
 }
 
+// A small "VIDEO" tag shown over a video's poster, hidden until refresh() finds one.
+lv_obj_t* make_video_badge(lv_obj_t* parent, const lv_font_t* font) {
+  lv_obj_t* badge = make_box(parent, 44, 16);
+  lv_obj_set_style_bg_color(badge, rgb(DMG_DARK), 0);
+  lv_obj_set_style_bg_opa(badge, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(badge, 3, 0);
+  lv_obj_t* label = make_label(badge, font, DMG_LIGHT);
+  lv_label_set_text(label, "VIDEO");
+  lv_obj_center(label);
+  lv_obj_add_flag(badge, LV_OBJ_FLAG_HIDDEN);
+  return badge;
+}
+
 // Shows `photo` (or DMG-dark for none), decoded at the smallest JPEG scale that covers `image`.
 void draw(Rgb565Image& image, const std::filesystem::path* photo) {
   std::vector<std::uint16_t>& pixels = image.pixels();
@@ -58,6 +71,14 @@ void draw(Rgb565Image& image, const std::filesystem::path* photo) {
 
 void changed(lv_observer_t* observer, lv_subject_t*) {
   static_cast<GalleryScreen*>(lv_observer_get_user_data(observer))->refresh();
+}
+
+void badge_shown(lv_obj_t* badge, bool shown) {
+  if (shown) {
+    lv_obj_remove_flag(badge, LV_OBJ_FLAG_HIDDEN);
+  } else {
+    lv_obj_add_flag(badge, LV_OBJ_FLAG_HIDDEN);
+  }
 }
 
 }  // namespace
@@ -100,6 +121,12 @@ GalleryScreen::GalleryScreen(viewmodel::AppViewModel& app, platform::Assets& ass
   lv_obj_set_style_bg_opa(full_screen_, LV_OPA_COVER, 0);
   lv_obj_center(full_photo_.obj());
 
+  // "VIDEO" tags, one over each photo view, shown by refresh() for a video's poster.
+  video_badge_ = make_video_badge(content(), small);
+  lv_obj_align_to(video_badge_, photo_.obj(), LV_ALIGN_TOP_LEFT, 4, 4);
+  full_video_badge_ = make_video_badge(full_screen_, small);
+  lv_obj_align_to(full_video_badge_, full_photo_.obj(), LV_ALIGN_TOP_LEFT, 4, 4);
+
   lv_subject_add_observer_obj(gallery_.position_subject(), changed, full_screen_, this);
   lv_subject_add_observer_obj(gallery_.fullscreen_subject(), changed, full_screen_, this);
 }
@@ -112,14 +139,18 @@ bool GalleryScreen::full_screen() const {
 
 // Only the picture on screen is decoded.
 void GalleryScreen::refresh() {
-  const bool full = lv_subject_get_int(gallery_.fullscreen_subject()) != 0;
+  const std::filesystem::path* photo = gallery_.photo();
+  const bool video                   = photo != nullptr && kcam::photo::has_video(*photo);
+  const bool full                    = lv_subject_get_int(gallery_.fullscreen_subject()) != 0;
   if (full) {
     lv_obj_remove_flag(full_screen_, LV_OBJ_FLAG_HIDDEN);
-    draw(full_photo_, gallery_.photo());
+    draw(full_photo_, photo);
   } else {
     lv_obj_add_flag(full_screen_, LV_OBJ_FLAG_HIDDEN);
-    draw(photo_, gallery_.photo());
+    draw(photo_, photo);
   }
+  badge_shown(video_badge_, video && !full);
+  badge_shown(full_video_badge_, video && full);
 }
 
 }  // namespace view

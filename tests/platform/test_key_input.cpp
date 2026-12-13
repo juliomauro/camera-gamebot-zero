@@ -21,6 +21,7 @@ TEST_CASE("the keyboard's keys 4 to 8, ESC, Fn+H and Fn+J become key codes") {
   CHECK(code_for_evdev(KEY_6) == '6');
   CHECK(code_for_evdev(KEY_7) == '7');
   CHECK(code_for_evdev(KEY_8) == '8');
+  CHECK(code_for_evdev(KEY_R) == 'r');
   CHECK(code_for_evdev(KEY_ESC) == LV_KEY_ESC);
   CHECK(code_for_evdev(KEY_HELP) == platform::HELP_KEY);
   CHECK(code_for_evdev(KEY_SYSRQ) == platform::SCREENSHOT_KEY);

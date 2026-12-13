@@ -18,8 +18,8 @@ namespace {
 
 constexpr std::uint32_t POLL_MS = 10;
 
-constexpr std::array<std::uint16_t, 8> APP_KEYS =
-    {KEY_ESC, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_HELP, KEY_SYSRQ};
+constexpr std::array<std::uint16_t, 9> APP_KEYS =
+    {KEY_ESC, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_R, KEY_HELP, KEY_SYSRQ};
 
 // The kernel's bitmap of the keys a device has: bit k of the bitmap is key code k.
 bool has_app_keys(int fd) {
@@ -48,6 +48,8 @@ std::optional<std::uint32_t> code_for_evdev(std::uint16_t evdev_code) {
       return '7';
     case KEY_8:
       return '8';
+    case KEY_R:
+      return 'r';
     case KEY_HELP:
       return HELP_KEY;
     case KEY_SYSRQ:

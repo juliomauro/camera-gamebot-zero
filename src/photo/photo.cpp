@@ -200,6 +200,25 @@ std::optional<std::string> write_jpeg(const fs::path& path, const Image& image, 
                  : std::string("cannot encode the photo: ") + error.message.data();
 }
 
+std::optional<std::string> write_rgb565_jpeg(const fs::path& path,
+                                             const std::uint16_t* rgb565,
+                                             int width,
+                                             int height,
+                                             int quality) {
+  const auto pixels = static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
+  Image image{width, height, std::vector<std::uint8_t>(pixels * 3)};
+  for (std::size_t i = 0; i < pixels; ++i) {
+    const unsigned px    = rgb565[i];
+    const unsigned r5    = (px >> 11U) & 0x1FU;
+    const unsigned g6    = (px >> 5U) & 0x3FU;
+    const unsigned b5    = px & 0x1FU;
+    image.rgb[i * 3]     = static_cast<std::uint8_t>((r5 << 3U) | (r5 >> 2U));
+    image.rgb[i * 3 + 1] = static_cast<std::uint8_t>((g6 << 2U) | (g6 >> 4U));
+    image.rgb[i * 3 + 2] = static_cast<std::uint8_t>((b5 << 3U) | (b5 >> 2U));
+  }
+  return write_jpeg(path, image, quality);
+}
+
 fs::path next_free_path(const fs::path& folder,
                         const char* prefix,
                         const std::tm& when,

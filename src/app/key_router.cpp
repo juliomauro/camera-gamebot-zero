@@ -23,6 +23,8 @@ std::optional<Key> key_for_code(std::uint32_t code) {
       return Key::SEVEN;
     case '8':
       return Key::EIGHT;
+    case 'r':
+      return Key::RECORD;
     case LV_KEY_ESC:
       return Key::ESCAPE;
     case platform::HELP_KEY:

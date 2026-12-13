@@ -4,6 +4,27 @@ All notable changes to GameBot Camera. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- Video recording: `R` records an MP4 (H.264) with the current look applied to every frame, no
+  audio, stopping on a second `R` or after 30 seconds; a red dot and a `REC m:ss` timer show while
+  it records. Each video is saved next to a poster still in `~/Pictures/GBCam`, and the gallery
+  marks the poster with a `VIDEO` tag.
+- A dedicated `R` key for recording, alongside the existing `4`/`5`/`6`/`7`/`8` keys.
+
+### Fixed
+
+- Camera on the device: the app now links libcamera 0.8 to match the device's version-locked 0.8
+  IPA, so it starts and the camera initialises (older builds failed with "libcamera.so.0.7:
+  cannot open" or "Failed to load a suitable IPA").
+
+### Changed
+
+- The CI cross-build provisions libcamera 0.8 into the BSP sysroot before building, so released
+  `.deb`s link the version the device runs.
+
 ## [0.1.0] - unreleased
 
 First version.

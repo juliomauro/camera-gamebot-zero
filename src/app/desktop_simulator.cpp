@@ -38,6 +38,8 @@ std::optional<std::uint32_t> code_for_sdl_key(std::int32_t sdl_key) {
     case SDLK_8:
     case SDLK_KP_8:
       return '8';
+    case SDLK_r:
+      return 'r';
     case SDLK_ESCAPE:
       return LV_KEY_ESC;
     case SDLK_F1:

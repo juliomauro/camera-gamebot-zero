@@ -63,6 +63,20 @@ TEST_CASE("a missing folder has no photos") {
   CHECK(kcam::photo::list_photos(dir.path() / "missing").empty());
 }
 
+TEST_CASE("a poster with an .mp4 beside it is a video") {
+  const TempDir dir;
+  const fs::path poster = dir.path() / "GB_20261212_120000.jpg";
+  touch(poster);
+  CHECK(kcam::photo::video_for(poster) == dir.path() / "GB_20261212_120000.mp4");
+  CHECK_FALSE(kcam::photo::has_video(poster));  // no video yet
+  touch(dir.path() / "GB_20261212_120000.mp4");
+  CHECK(kcam::photo::has_video(poster));
+  // A plain photo (no sibling .mp4) is not a video.
+  const fs::path plain = dir.path() / "GB_20261212_130000.jpg";
+  touch(plain);
+  CHECK_FALSE(kcam::photo::has_video(plain));
+}
+
 TEST_CASE("a 2 MP photo is decoded at 1/8 for a 144x108 preview") {
   const TempDir dir;
   const fs::path path = orange_jpeg(dir.path(), 1640, 1232);

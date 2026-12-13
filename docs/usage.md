@@ -15,6 +15,7 @@ bottom shows the five keys as icons. Everything works from the keyboard.
 | `6` | Take a photo | Full screen |
 | `7` | Next palette | Older photo |
 | `8` | Caption on / off | Delete the photo: `8` again confirms |
+| `R` | Record a video: `R` again stops | &mdash; |
 | `ESC` | Hold to exit | Back to the camera, or cancel a delete |
 | `Fn` + `H` | Keyboard help | Keyboard help |
 | `Fn` + `J` | Screenshot | Screenshot |
@@ -59,6 +60,22 @@ computer with `scp`, a USB cable or the Files app.
 
 In the desktop simulator there is no camera: the viewfinder shows a generated scene marked
 **SIMULATION**, so you can still try the palettes.
+
+## Videos
+
+Press `R` to start recording and `R` again to stop. While a video is recording a red dot shows at
+the top left of the viewfinder and the status line counts the time as `REC 0:07`; the palette,
+shutter and caption keys are held until you stop, so the look stays the same for the whole clip. A
+recording stops on its own after 30 seconds.
+
+Every frame goes through the same Game Boy render as the preview, so a video looks just like the
+photos, in the palette you were on when you started. There is no sound.
+
+A video is saved as an MP4 (H.264) alongside a poster still, both named after the time you started,
+for example `GB_20261128_150239.mp4` and `GB_20261128_150239.jpg`, in `~/Pictures/GBCam`. In the
+gallery the poster carries a small **VIDEO** tag; deleting it removes the MP4 with it. To watch a
+video, copy the `.mp4` to a computer or phone with `scp`, a USB cable or the Files app, as the
+gallery plays only the poster.
 
 ## Light and dark
 

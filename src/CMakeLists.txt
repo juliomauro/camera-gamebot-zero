@@ -39,6 +39,11 @@ kcam_library(logger logger/logger.cpp LINKS fmt::fmt)
 kcam_library(gb
     gb/gb_render.cpp
 )
+kcam_library(video
+    video/recorder.cpp
+    video/subprocess_sink.cpp
+    LINKS kcam_camera kcam_gb Threads::Threads
+)
 kcam_library(photo
     photo/album.cpp
     photo/photo.cpp
@@ -90,11 +95,13 @@ kcam_library(app
     app/shutter_sound.cpp
     app/startup.cpp
     $<$<BOOL:${USE_DESKTOP}>:app/desktop_simulator.cpp>
-    LINKS kcam_view miniaudio
+    LINKS kcam_view kcam_video miniaudio
 )
 target_compile_definitions(kcam_app PRIVATE
     APP_CONFIG_FILE="${APP_CONFIG_FILE}"
     APP_FRAMEBUFFER_DEVICE="${APP_FRAMEBUFFER_DEVICE}"
+    # The device encodes H.264 in hardware (h264_v4l2m2m); the simulator uses libx264.
+    $<$<NOT:$<BOOL:${USE_DESKTOP}>>:KCAM_VIDEO_HARDWARE>
 )
 
 if(NOT USE_DESKTOP)

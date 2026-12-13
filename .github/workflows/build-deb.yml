@@ -43,9 +43,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache
-          key: cp0-deps-${{ runner.os }}-${{ hashFiles('cmake/toolchains/cp0-aarch64-linux-gnu.cmake', 'CMakeLists.txt') }}
+          key: cp0-deps-${{ runner.os }}-${{ hashFiles('cmake/toolchains/cp0-aarch64-linux-gnu.cmake', 'CMakeLists.txt', 'scripts/provision-libcamera-0.8.sh') }}
           restore-keys: |
             cp0-deps-${{ runner.os }}-
+
+      - name: Provision libcamera 0.8 into the BSP sysroot
+        # The BSP ships an older libcamera; the device runs 0.8 with a
+        # version-locked IPA. Link against 0.8 so the app starts and the camera
+        # initialises. Runs before configure so the 0.8 headers are in place.
+        run: bash scripts/provision-libcamera-0.8.sh
 
       - name: Configure, build and package
         run: cmake --workflow --preset cp0-cross-package

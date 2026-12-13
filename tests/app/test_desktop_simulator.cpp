@@ -40,6 +40,7 @@ TEST_CASE("the PC keys 4 to 8, Esc, F1 and F12 stand for the CardputerZero's key
   CHECK(code_for_sdl_key(SDLK_KP_7) == '7');
   CHECK(code_for_sdl_key(SDLK_8) == '8');
   CHECK(code_for_sdl_key(SDLK_KP_8) == '8');
+  CHECK(code_for_sdl_key(SDLK_r) == 'r');
   CHECK(code_for_sdl_key(SDLK_ESCAPE) == LV_KEY_ESC);
   CHECK(code_for_sdl_key(SDLK_F1) == platform::HELP_KEY);
   CHECK(code_for_sdl_key(SDLK_HELP) == platform::HELP_KEY);

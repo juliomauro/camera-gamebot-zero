@@ -57,6 +57,14 @@ std::optional<std::string> write_jpeg(const std::filesystem::path& path,
                                       const Image& image,
                                       int quality);
 
+// Writes a packed little-endian RGB565 image as a JPEG (the poster frame for a video).
+// Returns an error message on failure.
+std::optional<std::string> write_rgb565_jpeg(const std::filesystem::path& path,
+                                             const std::uint16_t* rgb565,
+                                             int width,
+                                             int height,
+                                             int quality);
+
 // <prefix>YYYYMMDD_HHMMSS<extension> inside `folder`, with _2, _3... added if the name is
 // taken.
 std::filesystem::path next_free_path(const std::filesystem::path& folder,

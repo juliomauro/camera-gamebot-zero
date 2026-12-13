@@ -47,6 +47,7 @@ TEST_CASE("the keys 4 to 8, ESC, Fn+H and Fn+J are the app's keys") {
   CHECK(key_for_code('6') == Key::SIX);
   CHECK(key_for_code('7') == Key::SEVEN);
   CHECK(key_for_code('8') == Key::EIGHT);
+  CHECK(key_for_code('r') == Key::RECORD);
   CHECK(key_for_code(LV_KEY_ESC) == Key::ESCAPE);
   CHECK(key_for_code(platform::HELP_KEY) == Key::HELP);
   CHECK(key_for_code(platform::SCREENSHOT_KEY) == Key::SCREENSHOT);

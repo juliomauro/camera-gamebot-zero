@@ -36,6 +36,7 @@ class CameraScreen : public PageScreen {
   Rgb565Image preview_;  // full-screen live Game Boy viewfinder
   kcam::camera::Frame frame_;
   lv_obj_t* no_signal_;  // shown until the first camera frame arrives
+  lv_obj_t* rec_badge_;  // a red dot, shown only while a video is recording
   lv_timer_t* timer_;
   bool had_frame_ = false;
 };

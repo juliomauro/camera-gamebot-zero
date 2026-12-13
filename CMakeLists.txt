@@ -3,7 +3,7 @@
 # Keychain Camera. Presets in CMakePresets.json; the libraries are listed in src/CMakeLists.txt.
 
 cmake_minimum_required(VERSION 3.31)
-project(gbcam VERSION 0.1.0 LANGUAGES C CXX)
+project(gbcam VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

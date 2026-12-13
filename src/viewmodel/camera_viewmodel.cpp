@@ -59,6 +59,14 @@ void CameraViewModel::set_photo_handler(PhotoHandler handler) {
   photo_handler_ = std::move(handler);
 }
 
+void CameraViewModel::set_recording_handlers(StartRecording start,
+                                             StopRecording stop,
+                                             RecordingActive active) {
+  start_recording_  = std::move(start);
+  stop_recording_   = std::move(stop);
+  recording_active_ = std::move(active);
+}
+
 void CameraViewModel::set_shutter_sound(std::function<void()> play) {
   shutter_sound_ = std::move(play);
 }
@@ -66,6 +74,13 @@ void CameraViewModel::set_shutter_sound(std::function<void()> play) {
 void CameraViewModel::set_viewfinder(kcam::camera::LatestFrame* frames) { viewfinder_ = frames; }
 
 void CameraViewModel::press(Key key) {
+  if (key == Key::RECORD) {
+    toggle_recording_();
+    return;
+  }
+  if (recording_) {
+    return;  // the look, the shutter and the caption are locked while recording
+  }
   switch (key) {
     case Key::FIVE:
       camera_.previous_look();
@@ -114,14 +129,68 @@ void CameraViewModel::take_photo_() {
   pending_photo_ = photo_handler_(current_palette(), caption_on_);
 }
 
-void CameraViewModel::poll() {
-  if (!pending_photo_.valid() ||
-      pending_photo_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+// Key 4: start recording with the look in use, or stop the recording in progress.
+void CameraViewModel::toggle_recording_() {
+  if (camera_.shutter() != kcam::ui::ShutterState::READY) {
+    return;  // not while a photo is being taken
+  }
+  if (recording_) {
+    finish_recording_();
     return;
   }
-  std::optional<std::string> error = pending_photo_.get();
+  if (!start_recording_) {
+    status_.set(NO_CAMERA);
+    return;
+  }
+  if (const std::optional<std::string> error = start_recording_(current_palette())) {
+    status_.set(error->c_str());
+    return;
+  }
+  recording_      = true;
+  record_started_ = std::chrono::steady_clock::now();
+  recording_flag_.set(1);
+  if (shutter_sound_) {
+    shutter_sound_();
+  }
+  update_record_status_();
+}
+
+void CameraViewModel::finish_recording_() {
+  std::optional<std::string> error;
+  if (stop_recording_) {
+    error = stop_recording_();
+  }
+  recording_ = false;
+  recording_flag_.set(0);
   status_.set(error ? error->c_str() : SAVED);
-  camera_.finish_shot(std::move(error));
+}
+
+// The elapsed time shown while recording, as "REC m:ss".
+void CameraViewModel::update_record_status_() {
+  const auto elapsed        = std::chrono::duration_cast<std::chrono::seconds>(
+                                  std::chrono::steady_clock::now() - record_started_)
+                                  .count();
+  const int total           = static_cast<int>(elapsed);
+  const std::string seconds = std::to_string(total % 60);
+  status_.set(
+      ("REC " + std::to_string(total / 60) + ":" + (seconds.size() < 2 ? "0" : "") + seconds)
+          .c_str());
+}
+
+void CameraViewModel::poll() {
+  if (pending_photo_.valid() &&
+      pending_photo_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+    std::optional<std::string> error = pending_photo_.get();
+    status_.set(error ? error->c_str() : SAVED);
+    camera_.finish_shot(std::move(error));
+  }
+  if (recording_) {
+    if (recording_active_ && !recording_active_()) {
+      finish_recording_();  // reached the time limit, or the encoder stopped
+    } else {
+      update_record_status_();
+    }
+  }
 }
 
 void CameraViewModel::wait_for_photo() {
@@ -133,11 +202,14 @@ void CameraViewModel::wait_for_photo() {
 
 bool CameraViewModel::photo_in_progress() const { return pending_photo_.valid(); }
 
+bool CameraViewModel::recording() const { return recording_; }
+
 lv_subject_t* CameraViewModel::look_name_subject() { return look_name_.native(); }
 lv_subject_t* CameraViewModel::look_position_subject() { return look_position_.native(); }
 lv_subject_t* CameraViewModel::look_index_subject() { return look_index_.native(); }
 lv_subject_t* CameraViewModel::status_subject() { return status_.native(); }
 lv_subject_t* CameraViewModel::caption_subject() { return caption_.native(); }
+lv_subject_t* CameraViewModel::recording_subject() { return recording_flag_.native(); }
 
 bool CameraViewModel::caption_on() const { return caption_on_; }
 

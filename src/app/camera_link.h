@@ -17,6 +17,7 @@
 #include "camera/camera_session.h"
 #include "camera/latest_frame.h"
 #include "platform/clock.h"
+#include "video/recorder.h"
 #include "viewmodel/camera_viewmodel.h"
 
 namespace app {
@@ -37,11 +38,13 @@ class CameraLink {
 
  private:
   std::optional<std::string> take_photo_(const std::string& palette, bool caption);
+  std::optional<std::string> start_recording_(const std::string& palette);
 
   viewmodel::CameraViewModel& camera_;
   std::filesystem::path photos_folder_;
   platform::Clock now_;
   kcam::camera::LatestFrame frames_;
+  kcam::video::Recorder recorder_;
   std::unique_ptr<kcam::camera::CameraSession> session_;
 };
 

@@ -71,14 +71,17 @@ const std::filesystem::path* GalleryViewModel::photo() const {
 
 bool GalleryViewModel::fullscreen_() const { return fullscreen_subject_.value() != 0; }
 
-// A photo already gone from the card counts as deleted.
+// A photo already gone from the card counts as deleted. A video's poster takes its .mp4 too.
 void GalleryViewModel::delete_photo_() {
+  const std::filesystem::path photo = gallery_.current();
   std::error_code error;
-  std::filesystem::remove(gallery_.current(), error);
+  std::filesystem::remove(photo, error);
   if (error) {
     position_.set(NOT_DELETED);
     return;
   }
+  std::error_code ignored;
+  std::filesystem::remove(kcam::photo::video_for(photo), ignored);  // nothing there: no error
   gallery_.remove_current();
   publish_();
 }
